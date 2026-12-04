@@ -20,8 +20,9 @@ document.addEventListener("mouseup", function () {
 
 canvas.addEventListener("mousemove", function (event) {
   const rect = canvas.getBoundingClientRect();
-  pos_x = Math.floor(event.clientX - rect.left);
-  pos_y = Math.floor(event.clientY - rect.top);
+  pos_x = Math.floor((event.clientX - rect.left) * (wide / rect.width));
+
+  pos_y = Math.floor((event.clientY - rect.top) * (wide / rect.height));
 });
 
 canvas.addEventListener("mouseleave", function (event) {
@@ -56,8 +57,12 @@ function mat_button(mat_type) {
   mat_to_color(mat_type);
 }
 let brushSize = 50;
-
+function update_brushsize() {
+  b_size = parseInt(document.getElementById("brushsize").value);
+  brushSize = b_size;
+}
 function placing(x, y) {
+  mat_to_color(select_mat);
   for (
     let j = y - Math.floor(brushSize / 2);
     j < y + Math.floor(brushSize / 2);
@@ -70,7 +75,6 @@ function placing(x, y) {
       i++
     ) {
       if (i >= 0 && i < wide && j >= 0 && j < wide) {
-        mat_to_color(select_mat);
         grid[j][i] = select_mat; //J IS A DUCKING Y
         ctx.fillRect(i, j, 1, 1);
       }
@@ -78,7 +82,8 @@ function placing(x, y) {
   }
 }
 
-function displacement(x, y) { //god forbid clearrect exist i already this make it so much better than using fillstyle to clear sand
+function displacement(x, y) {
+  //god forbid clearrect exist i already this make it so much better than using fillstyle to clear sand
   ctx.clearRect(x, y, 1, 1);
 }
 
@@ -86,19 +91,19 @@ function sandmove(x, y, x_move, y_move) {
   grid[y_move][x_move] = 1;
   grid[y][x] = null;
   displacement(x, y);
-  
+
   ctx.fillRect(x_move, y_move, 1, 1);
 }
 
 let cal = 0;
 function sand_physic_calculation() {
+  ctx.fillStyle = "yellow";
   for (let y = wide - 2; y >= 0; y--) {
-    ctx.fillStyle = "yellow";
     const direction = Math.random() < 0.5;
-    if (direction) {
+    if (direction) { //left to right
       for (let x = 0; x < wide; x++) {
         //emtpy cell
-        if (grid[y][x] === null) {
+        if (grid[y][x] === null) { //empty go down
           continue;
         }
         if (grid[y][x] === 1 && grid[y + 1][x] === null) {
@@ -140,6 +145,7 @@ function sand_physic_calculation() {
 
         if (
           grid[y][x] === 1 &&
+          x > 0 &&
           x < wide - 1 &&
           grid[y + 1][x - 1] === null &&
           grid[y + 1][x + 1] === null
