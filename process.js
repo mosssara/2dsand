@@ -6,7 +6,8 @@ let mouse_isdown = false;
 let pos_x;
 let pos_y;
 let wide = 500;
-
+canvas.clientWidth = wide;
+canvas.clientHeight = wide;
 let grid = Array.from({ length: wide }, () => Array(wide).fill(null));
 ctx.fillStyle = "grey";
 ctx.fillRect(0, 0, wide, wide);
@@ -33,7 +34,7 @@ let select_mat = 1;
 //2 = water
 //3 = brick/wall
 //null = air
-function mat_to_color(mat_type) {
+function mat_to_color(mat_type) { 
   switch (mat_type) {
     case null:
       select_mat = null;
@@ -49,7 +50,16 @@ function mat_to_color(mat_type) {
       break;
   }
 }
-
+function update_canvas_size() {
+  let size = parseInt(document.getElementById("windowsize").value);
+  ctx.reset();
+  grid = Array.from({ length: size }, () => Array(size).fill(null));
+  wide = size;
+  canvas.width = size;
+  canvas.height = size;
+  ctx.fillStyle = 'rgba(0, 0, 0, 0)';
+  ctx.fillRect(0, 0, size, size);
+}
 function mat_button(mat_type) {
   select_mat = mat_type;
   console.log(mat_type);
