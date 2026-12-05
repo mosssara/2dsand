@@ -20,9 +20,8 @@ document.addEventListener("mouseup", function () {
 
 canvas.addEventListener("mousemove", function (event) {
   const rect = canvas.getBoundingClientRect();
-  pos_x = Math.floor((event.clientX - rect.left) * (wide / rect.width));
-
-  pos_y = Math.floor((event.clientY - rect.top) * (wide / rect.height));
+  pos_x = Math.floor(event.clientX - rect.left);
+  pos_y = Math.floor(event.clientY - rect.top);
 });
 
 canvas.addEventListener("mouseleave", function (event) {
@@ -57,152 +56,111 @@ function mat_button(mat_type) {
   mat_to_color(mat_type);
 }
 let brushSize = 50;
-function update_brushsize() {
-  b_size = parseInt(document.getElementById("brushsize").value);
-  brushSize = b_size;
+function update_brushsize(){
+  let bs = parseInt(document.getElementById("brushsize").value);
+  brushSize = bs;
 }
-let activeSand = new Map();
-let sleepingSand = new Set();
-const SLEEP_THRESHOLD = 3; // 3 blocked frames before sleeping
-
-function wakeNeighbors(cur_x, cur_y) {
-  for (let dy = -1; dy <= 1; dy++) {
-    for (let dx = -1; dx <= 1; dx++) {
-      if (dx === 0 && dy === 0) continue;
-      const nx = cur_x + dx;
-      const ny = cur_y + dy;
-
-      if (nx >= 0 && nx < wide && ny >= 0 && ny < wide && grid[ny][nx] === 1) {
-        const key = `${nx},${ny}`;
-        sleepingSand.delete(key);
-        activeSand.set(key, 0);
-      }
-    }
-  }
-}
-
 function placing(x, y) {
-  mat_to_color(select_mat);
-
-  const half = Math.floor(brushSize / 2);
-  for (let j = y - half; j < y + half; j++) {
-    for (let i = x - half; i < x + half; i++) {
+  for (
+    let j = y - Math.floor(brushSize / 2);
+    j < y + Math.floor(brushSize / 2);
+    j++
+  ) {
+    //I am such a terrible person
+    for (
+      let i = x - Math.floor(brushSize / 2);
+      i < x + Math.floor(brushSize / 2);
+      i++
+    ) {
       if (i >= 0 && i < wide && j >= 0 && j < wide) {
-        grid[j][i] = select_mat;
-        wakeNeighbors(i, j);
-
-        const key = `${i},${j}`;
-        if (select_mat === 1) {
-          activeSand.set(key, 0);
-          sleepingSand.delete(key);
-        } else {
-          activeSand.delete(key);
-          sleepingSand.delete(key);
-        }
-
+        mat_to_color(select_mat);
+        grid[j][i] = select_mat; //J IS A DUCKING Y
         ctx.fillRect(i, j, 1, 1);
       }
     }
   }
 }
 
-function displacement(x, y) {
-  ctx.fillStyle = "grey";
-  ctx.fillRect(x, y, 1, 1);
-
-  const key = `${x},${y}`;
-  activeSand.delete(key);
-  sleepingSand.delete(key);
-
-  wakeNeighbors(x, y);
+function displacement(x, y) { //god forbid clearrect exist i already this make it so much better than using fillstyle to clear sand
+  ctx.clearRect(x, y, 1, 1);
 }
 
 function sandmove(x, y, x_move, y_move) {
   grid[y_move][x_move] = 1;
   grid[y][x] = null;
-
   displacement(x, y);
-
-  activeSand.set(`${x_move},${y_move}`, 0);
-  wakeNeighbors(x_move, y_move);
-
-  ctx.fillStyle = "yellow";
+  
   ctx.fillRect(x_move, y_move, 1, 1);
 }
 
+let cal = 0;
 function sand_physic_calculation() {
   ctx.fillStyle = "yellow";
-  const scanDir = frameCount % 2 === 0 ? 1 : -1;
+  for (let y = wide - 2; y >= 0; y--) {
+    
+    const direction = Math.random() < 0.5;
+    if (direction) {
+      for (let x = 0; x < wide; x++) {
+        //emtpy cell
+        if (grid[y][x] === null) {
+          continue;
+        }
+        if (grid[y][x] === 1 && grid[y + 1][x] === null) {
+          sandmove(x, y, x, y + 1);
+          continue;
+        }
 
-  const particles = [...activeSand.keys()].sort((a, b) => {
-    const [ax, ay] = a.split(",").map(Number);
-    const [bx, by] = b.split(",").map(Number);
-    if (by !== ay) return by - ay;
-    return (ax - bx) * scanDir;
-  });
+        if (
+          grid[y][x] === 1 &&
+          x > 0 &&
+          x < wide - 1 &&
+          grid[y + 1][x - 1] === null &&
+          grid[y + 1][x + 1] === null
+        ) {
+          sandmove(x, y, x - 1, y + 1);
+          continue;
+        }
 
-  for (const particle of particles) {
-    if (!activeSand.has(particle)) continue;
+        if (grid[y][x] === 1 && x > 0 && grid[y + 1][x - 1] === null) {
+          sandmove(x, y, x - 1, y + 1);
+          continue;
+        }
 
-    const [x, y] = particle.split(",").map(Number);
-
-    if (grid[y][x] !== 1) {
-      activeSand.delete(particle);
-      continue;
-    }
-
-    if (y >= wide - 1) {
-      sleepingSand.add(particle);
-      activeSand.delete(particle);
-      continue;
-    }
-
-    // 1. Try straight down
-    if (grid[y + 1][x] === null) {
-      sandmove(x, y, x, y + 1);
-      continue;
-    }
-
-    // 2. Try random diagonal
-    const firstDirection = Math.random() < 0.5 ? -1 : 1;
-    const directions = [firstDirection, -firstDirection];
-    let moved = false;
-
-    for (const dx of directions) {
-      const nx = x + dx;
-
-      if (nx >= 0 && nx < wide && grid[y + 1][nx] === null) {
-        sandmove(x, y, nx, y + 1);
-        moved = true;
-        break;
+        if (grid[y][x] === 1 && x < wide - 1 && grid[y + 1][x + 1] === null) {
+          sandmove(x, y, x + 1, y + 1);
+          continue;
+        }
       }
-    }
+    } else {
+      for (let x = wide - 1; x >= 0; x--) {
+        //emtpy cell
+        if (grid[y][x] === null) {
+          continue;
+        }
+        if (grid[y][x] === 1 && grid[y + 1][x] === null) {
+          sandmove(x, y, x, y + 1);
+          continue;
+        }
 
-    // 3. Increment still counter; sleep after SLEEP_THRESHOLD frames
-    if (!moved) {
-      const stillFrames = (activeSand.get(particle) ?? 0) + 1;
+        if (
+          grid[y][x] === 1 &&
+          x < wide - 1 &&
+          grid[y + 1][x - 1] === null &&
+          grid[y + 1][x + 1] === null
+        ) {
+          sandmove(x, y, x + 1, y + 1);
+          continue;
+        }
 
-      if (stillFrames >= SLEEP_THRESHOLD) {
-        sleepingSand.add(particle);
-        activeSand.delete(particle);
-      } else {
-        activeSand.set(particle, stillFrames);
-      }
-    }
-  }
-}
+        if (grid[y][x] === 1 && x > 0 && grid[y + 1][x - 1] === null) {
+          sandmove(x, y, x - 1, y + 1);
+          continue;
+        }
 
-function wakeNeighbors(cx, cy) {
-  for (let dy = -1; dy <= 1; dy++) {
-    for (let dx = -1; dx <= 1; dx++) {
-      if (dx === 0 && dy === 0) continue;
-      const nx = cx + dx;
-      const ny = cy + dy;
-
-      if (nx >= 0 && nx < wide && ny >= 0 && ny < wide && grid[ny][nx] === 1) {
-        const key = `${nx},${ny}`;
-        sleepingSand.delete(key);
-        activeSand.set(key, 0);
+        if (grid[y][x] === 1 && x < wide - 1 && grid[y + 1][x + 1] === null) {
+          sandmove(x, y, x + 1, y + 1);
+          continue;
+        }
       }
     }
   }
@@ -220,9 +178,6 @@ function wakeNeighbors(cx, cy) {
     }
 }*/
 
-let frameCount = 0;
-let totalTime = 0;
-
 function process() {
   if (
     mouse_isdown &&
@@ -233,30 +188,11 @@ function process() {
     pos_x != null &&
     pos_y != null
   ) {
+    //ctx.fillRect(pos_x,pos_y,1,1)
     placing(pos_x, pos_y);
+    //grid[pos_y][pos_x] = "sand" //row and col that why y is first index
   }
-
-  const start = performance.now();
-
   sand_physic_calculation();
-
-  const elapsed = performance.now() - start;
-
-  totalTime += elapsed;
-  frameCount++;
-
-  if (frameCount >= 60) {
-    console.log(
-      "Average physics time:",
-      (totalTime / frameCount).toFixed(3),
-      "ms",
-      "Active particles:",
-      activeSand.size,
-    );
-
-    frameCount = 0;
-    totalTime = 0;
-  }
 
   requestAnimationFrame(process);
 }
