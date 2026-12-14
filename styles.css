@@ -7,7 +7,7 @@ body {
   display: flex;
   
   align-items: flex-start;   /* controls line up with the top of the canvas */
-  padding-left: 800px;
+  padding-left: 500px;
 }
 #Playarea{
     background-color: grey;
