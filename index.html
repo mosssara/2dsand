@@ -11,16 +11,26 @@
 </head>
 
 <body>
-    
-    <canvas id="Playarea" width="500" height="500"></canvas>
-    <h1 style="color: yellow;">&#9632;</h1>
+    <div id="Layout">
+        <canvas id="Playarea" width="500" height="500"></canvas>
+        
+        <div id="Setting">
+            
+
+            <input type="text" id="brushsize" placeholder="brush size">
+            <button onclick="update_brushsize()">Apply</button>
+            <br>
+            <input type="text" id="windowsize" placeholder="border size(px)">
+            <button onclick="update_canvas_size()" >Apply</button>
+            <br>
+            <button onclick="mat_button(3)">Wall</button>
+            <br>
+            <button onclick="mat_button(1)">Sand</button>
+            <br>
+            <button onclick="mat_button(null)">Eraser</button>
+
+        </div>
+    </div>
     <script src="process.js"></script>
-    <button onclick="mat_button(3)">Wall</button>
-    <button onclick="mat_button(1)">Sand</button>
-    <button onclick="mat_button(null)">Eraser</button>
-    <input type="text" id="brushsize">
-    <button onclick="update_brushsize()">change</button>
-    <input type="text" id="windowsize">
-    <button onclick="update_canvas_size()">change</button>
 </body>
 </html>

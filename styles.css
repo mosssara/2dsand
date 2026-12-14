@@ -1,12 +1,20 @@
 body {
     background-color: black;
+    line-height: 2;
 }
 
+#Layout {
+  display: flex;
+  
+  align-items: flex-start;   /* controls line up with the top of the canvas */
+  padding-left: 800px;
+}
 #Playarea{
-    display: block;
-    margin: auto;
-    text-align: center;
     background-color: grey;
+}
+#Setting{
+    padding-left: 100px;
+    gap: 10px;
 }
 
 #Title{

@@ -72,14 +72,14 @@ function update_brushsize(){
 }
 function placing(x, y) {
   for (
-    let j = y - Math.floor(brushSize / 2);
-    j < y + Math.floor(brushSize / 2);
+    let j = y - Math.max(Math.floor(brushSize / 2),1);
+    j < y + Math.max(Math.floor(brushSize / 2),1);
     j++
   ) {
     //I am such a terrible person
     for (
-      let i = x - Math.floor(brushSize / 2);
-      i < x + Math.floor(brushSize / 2);
+      let i = x - Math.max(Math.floor(brushSize / 2),1);
+      i < x + Math.max(Math.floor(brushSize / 2),1);
       i++
     ) {
       if (i >= 0 && i < wide && j >= 0 && j < wide) {
@@ -200,7 +200,6 @@ function process() {
   ) {
     //ctx.fillRect(pos_x,pos_y,1,1)
     placing(pos_x, pos_y);
-    //grid[pos_y][pos_x] = "sand" //row and col that why y is first index
   }
   sand_physic_calculation();
 
