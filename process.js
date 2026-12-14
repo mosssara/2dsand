@@ -6,7 +6,8 @@ let mouse_isdown = false;
 let pos_x;
 let pos_y;
 let wide = 500;
-
+canvas.clientWidth = wide;
+canvas.clientHeight = wide;
 let grid = Array.from({ length: wide }, () => Array(wide).fill(null));
 ctx.fillStyle = "grey";
 ctx.fillRect(0, 0, wide, wide);
@@ -33,7 +34,7 @@ let select_mat = 1;
 //2 = water
 //3 = brick/wall
 //null = air
-function mat_to_color(mat_type) {
+function mat_to_color(mat_type) { 
   switch (mat_type) {
     case null:
       select_mat = null;
@@ -49,24 +50,36 @@ function mat_to_color(mat_type) {
       break;
   }
 }
-
+function update_canvas_size() {
+  let size = parseInt(document.getElementById("windowsize").value);
+  ctx.reset();
+  grid = Array.from({ length: size }, () => Array(size).fill(null));
+  wide = size;
+  canvas.width = size;
+  canvas.height = size;
+  ctx.fillStyle = 'rgba(0, 0, 0, 0)';
+  ctx.fillRect(0, 0, size, size);
+}
 function mat_button(mat_type) {
   select_mat = mat_type;
   console.log(mat_type);
   mat_to_color(mat_type);
 }
 let brushSize = 50;
-
+function update_brushsize(){
+  let bs = parseInt(document.getElementById("brushsize").value);
+  brushSize = bs;
+}
 function placing(x, y) {
   for (
-    let j = y - Math.floor(brushSize / 2);
-    j < y + Math.floor(brushSize / 2);
+    let j = y - Math.max(Math.floor(brushSize / 2),1);
+    j < y + Math.max(Math.floor(brushSize / 2),1);
     j++
   ) {
     //I am such a terrible person
     for (
-      let i = x - Math.floor(brushSize / 2);
-      i < x + Math.floor(brushSize / 2);
+      let i = x - Math.max(Math.floor(brushSize / 2),1);
+      i < x + Math.max(Math.floor(brushSize / 2),1);
       i++
     ) {
       if (i >= 0 && i < wide && j >= 0 && j < wide) {
@@ -92,8 +105,9 @@ function sandmove(x, y, x_move, y_move) {
 
 let cal = 0;
 function sand_physic_calculation() {
+  ctx.fillStyle = "yellow";
   for (let y = wide - 2; y >= 0; y--) {
-    ctx.fillStyle = "yellow";
+    
     const direction = Math.random() < 0.5;
     if (direction) {
       for (let x = 0; x < wide; x++) {
@@ -186,7 +200,6 @@ function process() {
   ) {
     //ctx.fillRect(pos_x,pos_y,1,1)
     placing(pos_x, pos_y);
-    //grid[pos_y][pos_x] = "sand" //row and col that why y is first index
   }
   sand_physic_calculation();
 
