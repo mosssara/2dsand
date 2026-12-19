@@ -13,22 +13,22 @@
 <body>
     <div id="Layout">
         <canvas id="Playarea" width="500" height="500"></canvas>
-        
+        <br>
         <div id="Setting">
             
 
             <input type="text" id="brushsize" placeholder="brush size">
             <button onclick="update_brushsize()">Apply</button>
-            <br>
+
             <input type="text" id="windowsize" placeholder="border size(px)">
             <button onclick="update_canvas_size()" >Apply</button>
             <br>
             <button onclick="mat_button(3)">Wall</button>
-            <br>
+            
             <button onclick="mat_button(1)">Sand</button>
-            <br>
+            
             <button onclick="mat_button(null)">Eraser</button>
-
+            <button onclick="get_map()">Check map</button>
         </div>
     </div>
     <script src="process.js"></script>

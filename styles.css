@@ -5,15 +5,14 @@ body {
 
 #Layout {
   display: flex;
-  
-  align-items: flex-start;   /* controls line up with the top of the canvas */
-  margin-left: 30cqmax;
+  flex-direction: column;   /* stack canvas and settings vertically */
+  align-items: center;      /* center each child horizontally */
 }
 #Playarea{
     background-color: grey;
+    margin: auto;
 }
 #Setting{
-    padding-left: 100px;
     gap: 10px;
 }
 

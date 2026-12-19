@@ -9,6 +9,8 @@ let wide = 500;
 canvas.clientWidth = wide;
 canvas.clientHeight = wide;
 let grid = Array.from({ length: wide }, () => Array(wide).fill(null));
+let activepixel_now = {};
+let activepixel_next = {};
 ctx.fillStyle = "grey";
 ctx.fillRect(0, 0, wide, wide);
 document.addEventListener("mousedown", function () {
@@ -34,7 +36,7 @@ let select_mat = 1;
 //2 = water
 //3 = brick/wall
 //null = air
-function mat_to_color(mat_type) { 
+function mat_to_color(mat_type) {
   switch (mat_type) {
     case null:
       select_mat = null;
@@ -57,7 +59,7 @@ function update_canvas_size() {
   wide = size;
   canvas.width = size;
   canvas.height = size;
-  ctx.fillStyle = 'rgba(0, 0, 0, 0)';
+  ctx.fillStyle = "rgba(0, 0, 0, 0)";
   ctx.fillRect(0, 0, size, size);
 }
 function mat_button(mat_type) {
@@ -66,112 +68,66 @@ function mat_button(mat_type) {
   mat_to_color(mat_type);
 }
 let brushSize = 50;
-function update_brushsize(){
+function update_brushsize() {
   let bs = parseInt(document.getElementById("brushsize").value);
   brushSize = bs;
 }
 function placing(x, y) {
   for (
-    let j = y - Math.max(Math.floor(brushSize / 2),1);
-    j < y + Math.max(Math.floor(brushSize / 2),1);
+    let j = y - Math.max(Math.floor(brushSize / 2), 1);
+    j < y + Math.max(Math.floor(brushSize / 2), 1);
     j++
   ) {
     //I am such a terrible person
     for (
-      let i = x - Math.max(Math.floor(brushSize / 2),1);
-      i < x + Math.max(Math.floor(brushSize / 2),1);
+      let i = x - Math.max(Math.floor(brushSize / 2), 1);
+      i < x + Math.max(Math.floor(brushSize / 2), 1);
       i++
     ) {
       if (i >= 0 && i < wide && j >= 0 && j < wide) {
         mat_to_color(select_mat);
-        grid[j][i] = select_mat; //J IS A DUCKING Y
-        ctx.fillRect(i, j, 1, 1);
+        const k = j * wide + i;
+        if (select_mat === null) delete activepixel_now[k];
+        else activepixel_now[k] = select_mat; //J IS A DUCKING Y
+          ctx.fillRect(i, j, 1, 1);
       }
     }
   }
 }
 
-function displacement(x, y) { //god forbid clearrect exist i already this make it so much better than using fillstyle to clear sand
+function displacement(x, y) {
+  //god forbid clearrect exist i already this make it so much better than using fillstyle to clear sand
   ctx.clearRect(x, y, 1, 1);
 }
-
+function get_map(){
+  console.log(activepixel_now)
+}
 function sandmove(x, y, x_move, y_move) {
-  grid[y_move][x_move] = 1;
-  grid[y][x] = null;
+  activepixel_now[y_move * wide + x_move] = 1;
+  delete activepixel_now[y * wide + x];
   displacement(x, y);
-  
   ctx.fillRect(x_move, y_move, 1, 1);
 }
 
-let cal = 0;
 function sand_physic_calculation() {
   ctx.fillStyle = "yellow";
   for (let y = wide - 2; y >= 0; y--) {
-    
-    const direction = Math.random() < 0.5;
-    if (direction) {
-      for (let x = 0; x < wide; x++) {
-        //emtpy cell
-        if (grid[y][x] === null) {
-          continue;
-        }
-        if (grid[y][x] === 1 && grid[y + 1][x] === null) {
-          sandmove(x, y, x, y + 1);
-          continue;
-        }
+    const leftFirst = Math.random() < 0.5;
+    for (let n = 0; n < wide; n++) {
+      const x = leftFirst ? n : wide - 1 - n;
+      if (activepixel_now[y * wide + x] !== 1) continue; // air or wall
 
-        if (
-          grid[y][x] === 1 &&
-          x > 0 &&
-          x < wide - 1 &&
-          grid[y + 1][x - 1] === null &&
-          grid[y + 1][x + 1] === null
-        ) {
-          sandmove(x, y, x - 1, y + 1);
-          continue;
-        }
-
-        if (grid[y][x] === 1 && x > 0 && grid[y + 1][x - 1] === null) {
-          sandmove(x, y, x - 1, y + 1);
-          continue;
-        }
-
-        if (grid[y][x] === 1 && x < wide - 1 && grid[y + 1][x + 1] === null) {
-          sandmove(x, y, x + 1, y + 1);
-          continue;
-        }
+      const below = (y + 1) * wide + x;
+      if (activepixel_now[below] === undefined) {
+        sandmove(x, y, x, y + 1);
+        continue;
       }
-    } else {
-      for (let x = wide - 1; x >= 0; x--) {
-        //emtpy cell
-        if (grid[y][x] === null) {
-          continue;
-        }
-        if (grid[y][x] === 1 && grid[y + 1][x] === null) {
-          sandmove(x, y, x, y + 1);
-          continue;
-        }
 
-        if (
-          grid[y][x] === 1 &&
-          x < wide - 1 &&
-          grid[y + 1][x - 1] === null &&
-          grid[y + 1][x + 1] === null
-        ) {
-          sandmove(x, y, x + 1, y + 1);
-          continue;
-        }
-
-        if (grid[y][x] === 1 && x > 0 && grid[y + 1][x - 1] === null) {
-          sandmove(x, y, x - 1, y + 1);
-          continue;
-        }
-
-        if (grid[y][x] === 1 && x < wide - 1 && grid[y + 1][x + 1] === null) {
-          sandmove(x, y, x + 1, y + 1);
-          continue;
-        }
-      }
+      const left = x > 0 && activepixel_now[below - 1] === undefined;
+      const right = x < wide - 1 && activepixel_now[below + 1] === undefined;
+      if (left && right) sandmove(x, y, leftFirst ? x - 1 : x + 1, y + 1);
+      else if (left) sandmove(x, y, x - 1, y + 1);
+      else if (right) sandmove(x, y, x + 1, y + 1);
     }
   }
 }
@@ -202,7 +158,7 @@ function process() {
     placing(pos_x, pos_y);
   }
   sand_physic_calculation();
-
+  
   requestAnimationFrame(process);
 }
 process();
