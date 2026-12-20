@@ -1,5 +1,6 @@
-basic sand physic <br>
-unoptimize at this moment
-post here for document purpose
 <br>
-https://mosssara.github.io/2dsand/
+Live Demo https://mosssara.github.io/2dsand/<br>
+Simulate Sand Physics on 2D grid<br>
+adjustable brush and canvas size 
+
+
